@@ -69,13 +69,50 @@ const createApplication = async (req, res) => {
 
 const getApplications = async (req, res) => {
     try {
-        const [applications] = await pool.query(
-            `SELECT *
-             FROM applications
-             WHERE user_id = ?
-             ORDER BY created_at DESC`,
-            [req.user.id]
-        );
+        const { search, status } = req.query;
+
+        const validStatuses = [
+            "Applied",
+            "Assessment",
+            "Interview",
+            "Offer",
+            "Rejected"
+        ];
+
+        if (status && !validStatuses.includes(status)) {
+            return res.status(400).json({
+                status: "ERROR",
+                message: "Invalid application status"
+            });
+        }
+
+        let sql = `
+            SELECT *
+            FROM applications
+            WHERE user_id = ?
+        `;
+
+        const params = [req.user.id];
+
+        if (search) {
+            sql += `
+                AND (
+                    company_name LIKE ?
+                    OR role LIKE ?
+                )
+            `;
+
+            params.push(`%${search}%`, `%${search}%`);
+        }
+
+        if (status) {
+            sql += " AND status = ?";
+            params.push(status);
+        }
+
+        sql += " ORDER BY created_at DESC";
+
+        const [applications] = await pool.query(sql, params);
 
         return res.status(200).json({
             status: "OK",
@@ -217,4 +254,43 @@ const deleteApplication = async (req, res) => {
     }
 };
 
-module.exports = { createApplication, getApplications, updateApplication, deleteApplication };
+const getApplicationStats = async (req, res) => {
+    try {
+        const [stats] = await pool.query(
+            `
+                SELECT
+                    COUNT(*) AS total,
+                    SUM(CASE WHEN status = 'Applied' THEN 1 ELSE 0 END) AS applied,
+                    SUM(CASE WHEN status = 'Assessment' THEN 1 ELSE 0 END) AS assessment,
+                    SUM(CASE WHEN status = 'Interview' THEN 1 ELSE 0 END) AS interview,
+                    SUM(CASE WHEN status = 'Offer' THEN 1 ELSE 0 END) AS offer,
+                    SUM(CASE WHEN status = 'Rejected' THEN 1 ELSE 0 END) AS rejected
+                FROM applications
+                WHERE user_id = ?
+            `,
+            [req.user.id]
+        );
+
+        const numericStats = Object.fromEntries(
+            Object.entries(stats[0]).map(([key, value]) => [
+                key,
+                Number(value)
+            ])
+        );
+
+        return res.status(200).json({
+            status: "OK",
+            stats: numericStats
+        });
+
+    } catch (error) {
+        console.error("Get application stats error:", error);
+
+        return res.status(500).json({
+            status: "ERROR",
+            message: "Something went wrong while fetching application statistics"
+        });
+    }
+};
+
+module.exports = { createApplication, getApplications, updateApplication, deleteApplication, getApplicationStats };
