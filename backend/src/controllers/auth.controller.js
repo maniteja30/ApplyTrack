@@ -50,10 +50,17 @@ const registerUser = async (req, res) => {
             [name.trim(), normalizedEmail, passwordHash]
         );
 
+        const token = jwt.sign(
+            { id: result.insertId },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
         return res.status(201).json({
             status: "OK",
             message: "User registered successfully",
-            user:{
+            token,
+            user: {
                 id: result.insertId,
                 name: name.trim(),
                 email: normalizedEmail
