@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
+import Applications from './pages/Applications'
 import ComingSoon from './pages/ComingSoon'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppLayout from './components/AppLayout'
@@ -27,12 +28,7 @@ function App() {
 
                     <Route
                         path="/applications"
-                        element={
-                            <ComingSoon
-                                title="My Applications"
-                                description="Manage all your internship and job applications in one place."
-                            />
-                        }
+                        element={<Applications />}
                     />
 
                     <Route
