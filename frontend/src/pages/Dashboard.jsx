@@ -1,6 +1,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import DeleteApplicationModal from '../components/DeleteApplicationModal'
+import ApplicationForm from '../components/ApplicationForm'
+import { inputClasses } from '../styles/form'
 import { apiRequest } from '../services/api'
+import ApplicationTable from '../components/ApplicationTable'
 import {
     BriefcaseBusiness,
     Send,
@@ -79,48 +83,6 @@ const statusByStatKey = {
     offer: 'Offer',
     rejected: 'Rejected',
 }
-
-const statusClasses = {
-    Applied: 'bg-blue-50 text-blue-700 ring-blue-600/20',
-    Assessment: 'bg-violet-50 text-violet-700 ring-violet-600/20',
-    Interview: 'bg-amber-50 text-amber-700 ring-amber-600/20',
-    Offer: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-    Rejected: 'bg-rose-50 text-rose-700 ring-rose-600/20',
-}
-
-function formatDate(date) {
-    if (!date) {
-        return '—'
-    }
-
-    const dateValue = String(date).slice(0, 10)
-    const parsedDate = new Date(`${dateValue}T00:00:00`)
-
-    if (Number.isNaN(parsedDate.getTime())) {
-        return '—'
-    }
-
-    return parsedDate.toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-    })
-}
-
-function FormField({ label, required, children }) {
-    return (
-        <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-                {label}
-                {required && <span className="ml-1 text-rose-500">*</span>}
-            </label>
-            {children}
-        </div>
-    )
-}
-
-const inputClasses =
-    'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10'
 
 function Dashboard() {
 
@@ -416,140 +378,14 @@ function Dashboard() {
                 )}
 
                 {showForm && (
-                    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-                        <div className="mb-6">
-                            <p className="text-sm font-semibold text-blue-600">
-                                APPLICATION DETAILS
-                            </p>
-
-                            <h3 className="mt-1 text-xl font-bold text-slate-900">
-                                {editingId
-                                    ? 'Edit application'
-                                    : 'Add a new application'}
-                            </h3>
-
-                            <p className="mt-1 text-sm text-slate-500">
-                                Enter the details of the opportunity you want to track.
-                            </p>
-                        </div>
-
-                        <form onSubmit={handleSubmit}>
-                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                                <FormField label="Company name" required>
-                                    <input
-                                        type="text"
-                                        name="company_name"
-                                        value={formData.company_name}
-                                        onChange={handleChange}
-                                        required
-                                        placeholder="e.g. Google"
-                                        className={inputClasses}
-                                    />
-                                </FormField>
-
-                                <FormField label="Role" required>
-                                    <input
-                                        type="text"
-                                        name="role"
-                                        value={formData.role}
-                                        onChange={handleChange}
-                                        required
-                                        placeholder="e.g. Software Engineer Intern"
-                                        className={inputClasses}
-                                    />
-                                </FormField>
-
-                                <FormField label="Application link">
-                                    <input
-                                        type="url"
-                                        name="application_link"
-                                        value={formData.application_link}
-                                        onChange={handleChange}
-                                        placeholder="https://..."
-                                        className={inputClasses}
-                                    />
-                                </FormField>
-
-                                <FormField label="Application status" required>
-                                    <select
-                                        name="status"
-                                        value={formData.status}
-                                        onChange={handleChange}
-                                        className={inputClasses}
-                                    >
-                                        <option value="Applied">Applied</option>
-                                        <option value="Assessment">Assessment</option>
-                                        <option value="Interview">Interview</option>
-                                        <option value="Offer">Offer</option>
-                                        <option value="Rejected">Rejected</option>
-                                    </select>
-                                </FormField>
-
-                                <FormField label="Applied date">
-                                    <input
-                                        type="date"
-                                        name="applied_date"
-                                        value={formData.applied_date}
-                                        onChange={handleChange}
-                                        className={inputClasses}
-                                    />
-                                </FormField>
-
-                                <FormField label="Application deadline">
-                                    <input
-                                        type="date"
-                                        name="deadline"
-                                        value={formData.deadline}
-                                        onChange={handleChange}
-                                        className={inputClasses}
-                                    />
-                                </FormField>
-
-                                <FormField label="Interview date">
-                                    <input
-                                        type="date"
-                                        name="interview_date"
-                                        value={formData.interview_date}
-                                        onChange={handleChange}
-                                        className={inputClasses}
-                                    />
-                                </FormField>
-
-                                <FormField label="Notes">
-                                    <textarea
-                                        name="notes"
-                                        value={formData.notes}
-                                        onChange={handleChange}
-                                        rows={1}
-                                        placeholder="Additional details..."
-                                        className={inputClasses}
-                                    />
-                                </FormField>
-                            </div>
-
-                            <div className="mt-7 flex flex-wrap gap-3 border-t border-slate-100 pt-5">
-                                <button
-                                    type="submit"
-                                    disabled={saving}
-                                    className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                    {saving
-                                        ? 'Saving...'
-                                        : editingId
-                                            ? 'Update application'
-                                            : 'Save application'}
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={handleFormToggle}
-                                    className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-                                >
-                                    Cancel
-                                </button>
-                            </div>
-                        </form>
-                    </section>
+                    <ApplicationForm
+                        formData={formData}
+                        isEditing={Boolean(editingId)}
+                        saving={saving}
+                        onChange={handleChange}
+                        onSubmit={handleSubmit}
+                        onCancel={handleFormToggle}
+                    />
                 )}
 
                 <section className="mt-10">
@@ -690,91 +526,12 @@ function Dashboard() {
                                 )}
                             </div>
                         ) : (
-                            <div className="overflow-x-auto">
-                                <table className="w-full min-w-[850px] text-left text-sm">
-                                    <thead className="border-b border-slate-200 bg-slate-50">
-                                        <tr>
-                                            <th className="px-6 py-4 font-semibold text-slate-600">
-                                                Company
-                                            </th>
-                                            <th className="px-6 py-4 font-semibold text-slate-600">
-                                                Role
-                                            </th>
-                                            <th className="px-6 py-4 font-semibold text-slate-600">
-                                                Status
-                                            </th>
-                                            <th className="px-6 py-4 font-semibold text-slate-600">
-                                                Applied date
-                                            </th>
-                                            <th className="px-6 py-4 font-semibold text-slate-600">
-                                                Deadline
-                                            </th>
-                                            <th className="px-6 py-4 font-semibold text-slate-600">
-                                                Actions
-                                            </th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody className="divide-y divide-slate-100">
-                                        {applications.map((application) => (
-                                            <tr
-                                                key={application.id}
-                                                className="transition hover:bg-slate-50/80"
-                                            >
-                                                <td className="px-6 py-4">
-                                                    <p className="font-semibold text-slate-900">
-                                                        {application.company_name}
-                                                    </p>
-                                                </td>
-
-                                                <td className="px-6 py-4 text-slate-600">
-                                                    {application.role}
-                                                </td>
-
-                                                <td className="px-6 py-4">
-                                                    <span
-                                                        className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${
-                                                            statusClasses[application.status] ||
-                                                            'bg-slate-100 text-slate-700 ring-slate-600/20'
-                                                        }`}
-                                                    >
-                                                        {application.status}
-                                                    </span>
-                                                </td>
-
-                                                <td className="px-6 py-4 text-slate-600">
-                                                    {formatDate(application.applied_date)}
-                                                </td>
-
-                                                <td className="px-6 py-4 text-slate-600">
-                                                    {formatDate(application.deadline)}
-                                                </td>
-
-                                                <td className="px-6 py-4">
-                                                    <div className="flex items-center gap-4">
-                                                        <button
-                                                            onClick={() => handleEdit(application)}
-                                                            className="font-semibold text-blue-600 transition hover:text-blue-800"
-                                                        >
-                                                            Edit
-                                                        </button>
-
-                                                        <button
-                                                            onClick={() => handleDelete(application)}
-                                                            disabled={deletingId === application.id}
-                                                            className="font-semibold text-rose-600 transition hover:text-rose-800 disabled:opacity-50"
-                                                        >
-                                                            {deletingId === application.id
-                                                                ? 'Deleting...'
-                                                                : 'Delete'}
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                            <ApplicationTable
+                                applications={applications}
+                                onEdit={handleEdit}
+                                onDelete={handleDelete}
+                                deletingId={deletingId}
+                            />
                         )}
                     </div>
 
@@ -788,67 +545,12 @@ function Dashboard() {
             </div>
 
             {selectedApplication && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-5 backdrop-blur-sm"
-                    onClick={() => {
-                        if (deletingId === null) {
-                            setSelectedApplication(null)
-                        }
-                    }}
-                >
-                    <div
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="delete-modal-title"
-                        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
-                        onClick={(event) => event.stopPropagation()}
-                    >
-                        <div
-                            aria-hidden="true"
-                            className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-xl text-rose-600"
-                        >
-                            !
-                        </div>
-
-                        <h3
-                            id="delete-modal-title"
-                            className="mt-5 text-xl font-bold text-slate-900"
-                        >
-                            Delete application?
-                        </h3>
-
-                        <p className="mt-2 text-sm leading-6 text-slate-500">
-                            Are you sure you want to delete the application
-                            for{' '}
-                            <span className="font-semibold text-slate-700">
-                                {selectedApplication.company_name}
-                            </span>
-                            ? This action cannot be undone.
-                        </p>
-
-                        <div className="mt-7 flex justify-end gap-3">
-                            <button
-                                type="button"
-                                onClick={() => setSelectedApplication(null)}
-                                disabled={deletingId !== null}
-                                className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
-                            >
-                                Cancel
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={confirmDelete}
-                                disabled={deletingId !== null}
-                                className="rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                                {deletingId !== null
-                                    ? 'Deleting...'
-                                    : 'Confirm delete'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <DeleteApplicationModal
+                    companyName={selectedApplication.company_name}
+                    isDeleting={deletingId !== null}
+                    onCancel={() => setSelectedApplication(null)}
+                    onConfirm={confirmDelete}
+                />
             )}
         </div>
     )
