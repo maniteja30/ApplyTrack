@@ -1,6 +1,8 @@
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import DeleteApplicationModal from '../components/DeleteApplicationModal'
+import useApplicationActions from '../hooks/useApplicationActions'
+import useApplications from '../hooks/useApplications'
 import ApplicationForm from '../components/ApplicationForm'
 import { inputClasses } from '../styles/form'
 import { apiRequest } from '../services/api'
@@ -15,17 +17,6 @@ import {
     Plus,
     Minus,
 } from 'lucide-react'
-
-const initialFormData = {
-    company_name: '',
-    role: '',
-    application_link: '',
-    status: 'Applied',
-    applied_date: '',
-    deadline: '',
-    interview_date: '',
-    notes: '',
-}
 
 const statConfig = [
     {
@@ -85,238 +76,72 @@ const statusByStatKey = {
 }
 
 function Dashboard() {
-
     const [stats, setStats] = useState(null)
-    const [applications, setApplications] = useState([])
-    const [error, setError] = useState('')
-    const [success, setSuccess] = useState('')
-    const [loading, setLoading] = useState(true)
-    const [saving, setSaving] = useState(false)
-    const [deletingId, setDeletingId] = useState(null)
-    const [selectedApplication, setSelectedApplication] = useState(null)
-    const [showForm, setShowForm] = useState(false)
-    const [formData, setFormData] = useState(initialFormData)
+    const [statsError, setStatsError] = useState('')
+    const [statsRevision, setStatsRevision] = useState(0)
     const [search, setSearch] = useState('')
     const [statusFilter, setStatusFilter] = useState('')
-    const [editingId, setEditingId] = useState(null)
 
-    const notificationTimer = useRef(null)
+    const {
+        applications,
+        loading,
+        error: listError,
+        refreshApplications,
+    } = useApplications({ search, status: statusFilter })
 
-    const fetchStats = useCallback(async () => {
-        const data = await apiRequest('/applications/stats')
-        setStats(data.stats)
-    }, [])
+    const refreshStats = () => {
+        setStatsRevision((current) => current + 1)
+    }
 
-    const fetchApplications = useCallback(async () => {
-        const params = new URLSearchParams()
+    const refreshDashboard = () => {
+        refreshApplications()
+        refreshStats()
+    }
 
-        if (search.trim()) {
-            params.append('search', search.trim())
-        }
-
-        if (statusFilter) {
-            params.append('status', statusFilter)
-        }
-
-        const query = params.toString()
-        const endpoint = query
-            ? `/applications?${query}`
-            : '/applications'
-
-        const data = await apiRequest(endpoint)
-        setApplications(data.applications)
-    }, [search, statusFilter])
-
-    const fetchDashboardData = useCallback(async () => {
-        await Promise.all([
-            fetchStats(),
-            fetchApplications(),
-        ])
-    }, [fetchStats, fetchApplications])
-
-    useEffect(() => {
-        if (!success && !error) {
-            return
-        }
-
-        notificationTimer.current = setTimeout(() => {
-            setSuccess('')
-            setError('')
-        }, 4000)
-
-        return () => {
-            clearTimeout(notificationTimer.current)
-        }
-    }, [success, error])
+    const {
+        error,
+        success,
+        dismissMessage,
+        showForm,
+        formData,
+        isEditing,
+        saving,
+        handleChange,
+        handleFormToggle,
+        handleSubmit,
+        handleEdit,
+        selectedApplication,
+        deletingId,
+        handleDelete,
+        cancelDelete,
+        confirmDelete,
+    } = useApplicationActions(refreshDashboard)
 
     useEffect(() => {
-        const loadDashboard = async () => {
+        const controller = new AbortController()
+        const { signal } = controller
+
+        const loadStats = async () => {
             try {
-                await fetchStats()
+                const data = await apiRequest('/applications/stats', { signal })
+
+                if (!signal.aborted) {
+                    setStats(data.stats)
+                    setStatsError('')
+                }
             } catch (error) {
-                setError(error.message)
+                if (!signal.aborted) {
+                    setStatsError(error.message)
+                }
             }
         }
 
-        loadDashboard()
-    }, [fetchStats])
-
-    useEffect(() => {
-        const loadApplications = async () => {
-            setLoading(true)
-
-            try {
-                await fetchApplications()
-            } catch (error) {
-                setError(error.message)
-            } finally {
-                setLoading(false)
-            }
-        }
-
-        loadApplications()
-    }, [fetchApplications])
-
-    const handleChange = (event) => {
-        const { name, value } = event.target
-
-        setFormData((previousData) => ({
-            ...previousData,
-            [name]: value,
-        }))
-    }
-
-    const resetForm = () => {
-        setFormData(initialFormData)
-        setEditingId(null)
-        setShowForm(false)
-    }
-
-    const handleFormToggle = () => {
-        if (showForm) {
-            resetForm()
-        } else {
-            setFormData(initialFormData)
-            setEditingId(null)
-            setShowForm(true)
-        }
-
-        setError('')
-        setSuccess('')
-    }
-
-    const handleSubmit = async (event) => {
-        event.preventDefault()
-
-        const wasEditing = Boolean(editingId)
-
-        setError('')
-        setSuccess('')
-        setSaving(true)
-
-        const payload = Object.fromEntries(
-            Object.entries(formData).filter(
-                ([, value]) => value.trim() !== ''
-            )
-        )
-
-        try {
-            if (editingId) {
-                await apiRequest(`/applications/${editingId}`, {
-                    method: 'PUT',
-                    body: JSON.stringify(payload),
-                })
-            } else {
-                await apiRequest('/applications', {
-                    method: 'POST',
-                    body: JSON.stringify(payload),
-                })
-            }
-
-            await fetchDashboardData()
-
-            resetForm()
-
-            setSuccess(
-                wasEditing
-                    ? 'Application updated successfully.'
-                    : 'Application added successfully.'
-            )
-        } catch (error) {
-            setError(error.message)
-        } finally {
-            setSaving(false)
-        }
-    }
-
-    const handleEdit = (application) => {
-        setEditingId(application.id)
-
-        setFormData({
-            company_name: application.company_name || '',
-            role: application.role || '',
-            application_link: application.application_link || '',
-            status: application.status || 'Applied',
-            applied_date: application.applied_date
-                ? String(application.applied_date).slice(0, 10)
-                : '',
-            deadline: application.deadline
-                ? String(application.deadline).slice(0, 10)
-                : '',
-            interview_date: application.interview_date
-                ? String(application.interview_date).slice(0, 10)
-                : '',
-            notes: application.notes || '',
-        })
-
-        setShowForm(true)
-        setError('')
-        setSuccess('')
-
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth',
-        })
-    }
+        loadStats()
+        return () => controller.abort()
+    }, [statsRevision])
 
     const handleStatClick = (key) => {
         setStatusFilter(statusByStatKey[key])
-    }
-
-    const handleDelete = (application) => {
-        setSelectedApplication(application)
-    }
-
-    const confirmDelete = async () => {
-        if (!selectedApplication) {
-            return
-        }
-
-        const application = selectedApplication
-
-        setError('')
-        setSuccess('')
-        setDeletingId(application.id)
-
-        try {
-            await apiRequest(`/applications/${application.id}`, {
-                method: 'DELETE',
-            })
-
-            await fetchDashboardData()
-
-            if (editingId === application.id) {
-                resetForm()
-            }
-
-            setSelectedApplication(null)
-            setSuccess('Application deleted successfully.')
-        } catch (error) {
-            setError(error.message)
-            setSelectedApplication(null)
-        } finally {
-            setDeletingId(null)
-        }
     }
 
     return (
@@ -365,10 +190,7 @@ function Dashboard() {
                         <p>{error || success}</p>
 
                         <button
-                            onClick={() => {
-                                setError('')
-                                setSuccess('')
-                            }}
+                            onClick={dismissMessage}
                             className="font-semibold"
                             aria-label="Dismiss message"
                         >
@@ -380,7 +202,7 @@ function Dashboard() {
                 {showForm && (
                     <ApplicationForm
                         formData={formData}
-                        isEditing={Boolean(editingId)}
+                        isEditing={isEditing}
                         saving={saving}
                         onChange={handleChange}
                         onSubmit={handleSubmit}
@@ -398,7 +220,18 @@ function Dashboard() {
                         </p>
                     </div>
 
-                    {stats ? (
+                    {statsError ? (
+                        <div role="alert" className="rounded-2xl border border-slate-200 bg-white p-6 text-sm">
+                            <p className="text-rose-700">{statsError}</p>
+                            <button
+                                type="button"
+                                onClick={refreshStats}
+                                className="mt-3 font-semibold text-blue-600 hover:text-blue-800"
+                            >
+                                Retry loading statistics
+                            </button>
+                        </div>
+                    ) : stats ? (
                         <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-6">
                             {statConfig.map((card) => {
                                 const Icon = card.icon
@@ -500,6 +333,17 @@ function Dashboard() {
                                     Loading your applications...
                                 </p>
                             </div>
+                        ) : listError ? (
+                            <div role="alert" className="px-6 py-12 text-center">
+                                <p className="text-sm text-rose-700">{listError}</p>
+                                <button
+                                    type="button"
+                                    onClick={refreshApplications}
+                                    className="mt-3 font-semibold text-blue-600 hover:text-blue-800"
+                                >
+                                    Retry loading applications
+                                </button>
+                            </div>
                         ) : applications.length === 0 ? (
                             <div className="flex flex-col items-center px-6 py-16 text-center">
                                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-2xl text-blue-600">
@@ -548,7 +392,7 @@ function Dashboard() {
                 <DeleteApplicationModal
                     companyName={selectedApplication.company_name}
                     isDeleting={deletingId !== null}
-                    onCancel={() => setSelectedApplication(null)}
+                    onCancel={cancelDelete}
                     onConfirm={confirmDelete}
                 />
             )}
