@@ -1,7 +1,16 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
 import { apiRequest } from '../services/api'
+import {
+    BriefcaseBusiness,
+    Send,
+    ClipboardList,
+    CalendarClock,
+    CircleCheck,
+    CircleX,
+    Plus,
+    Minus,
+} from 'lucide-react'
 
 const initialFormData = {
     company_name: '',
@@ -19,37 +28,37 @@ const statConfig = [
         key: 'total',
         label: 'Total Applications',
         color: 'blue',
-        icon: '▤',
+        icon: BriefcaseBusiness,
     },
     {
         key: 'applied',
         label: 'Applied',
         color: 'sky',
-        icon: '↗',
+        icon: Send,
     },
     {
         key: 'assessment',
         label: 'Assessment',
         color: 'violet',
-        icon: '✎',
+        icon: ClipboardList,
     },
     {
         key: 'interview',
         label: 'Interview',
         color: 'amber',
-        icon: '◷',
+        icon: CalendarClock,
     },
     {
         key: 'offer',
         label: 'Offers',
         color: 'emerald',
-        icon: '✓',
+        icon: CircleCheck,
     },
     {
         key: 'rejected',
         label: 'Rejected',
         color: 'rose',
-        icon: '×',
+        icon: CircleX,
     },
 ]
 
@@ -114,7 +123,6 @@ const inputClasses =
     'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10'
 
 function Dashboard() {
-    const navigate = useNavigate()
 
     const [stats, setStats] = useState(null)
     const [applications, setApplications] = useState([])
@@ -206,11 +214,6 @@ function Dashboard() {
 
         loadApplications()
     }, [fetchApplications])
-
-    const handleLogout = () => {
-        localStorage.removeItem('token')
-        navigate('/login')
-    }
 
     const handleChange = (event) => {
         const { name, value } = event.target
@@ -356,33 +359,8 @@ function Dashboard() {
 
     return (
         <div className="min-h-screen bg-slate-50">
-            <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-lg font-bold text-white shadow-sm shadow-blue-600/20">
-                            A
-                        </div>
 
-                        <div>
-                            <h1 className="text-lg font-bold tracking-tight text-slate-900">
-                                ApplyTrack
-                            </h1>
-                            <p className="text-xs text-slate-500">
-                                Application tracker
-                            </p>
-                        </div>
-                    </div>
-
-                    <button
-                        onClick={handleLogout}
-                        className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
-                    >
-                        Log out
-                    </button>
-                </div>
-            </header>
-
-            <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
+            <div className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
                 <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                     <div>
                         <p className="mb-2 text-sm font-semibold text-blue-600">
@@ -403,7 +381,11 @@ function Dashboard() {
                         className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20"
                     >
                         <span className="text-lg leading-none">
-                            {showForm ? '−' : '+'}
+                            {showForm ? (
+                                <Minus size={18} strokeWidth={2} />
+                            ) : (
+                                <Plus size={18} strokeWidth={2} />
+                            )}
                         </span>
                         {showForm ? 'Close form' : 'Add application'}
                     </button>
@@ -581,8 +563,9 @@ function Dashboard() {
                     </div>
 
                     {stats ? (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-6">
                             {statConfig.map((card) => {
+                                const Icon = card.icon
                                 const isActive =
                                     statusFilter === statusByStatKey[card.key]
 
@@ -592,7 +575,7 @@ function Dashboard() {
                                         type="button"
                                         onClick={() => handleStatClick(card.key)}
                                         aria-pressed={isActive}
-                                        className={`rounded-2xl border bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-500/10 ${
+                                        className={`rounded-2xl border bg-white p-3 sm:p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-500/10 ${
                                             isActive
                                                 ? 'border-blue-400 ring-2 ring-blue-500/10'
                                                 : 'border-slate-200'
@@ -600,13 +583,22 @@ function Dashboard() {
                                     >
                                         <div className="flex items-center justify-between">
                                             <p className="text-sm font-medium text-slate-500">
-                                                {card.label}
+                                                {card.key === 'total' ? (
+                                                    <>
+                                                        <span className="sm:hidden">Total</span>
+                                                        <span className="hidden sm:inline">
+                                                            Total Applications
+                                                        </span>
+                                                    </>
+                                                ) : (
+                                                    card.label
+                                                )}
                                             </p>
 
                                             <span
-                                                className={`flex h-9 w-9 items-center justify-center rounded-xl text-lg font-semibold ${statColorClasses[card.color]}`}
+                                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9 sm:rounded-xl text-lg font-semibold ${statColorClasses[card.color]}`}
                                             >
-                                                {card.icon}
+                                                <Icon size={19} strokeWidth={1.8} />
                                             </span>
                                         </div>
 
@@ -675,7 +667,7 @@ function Dashboard() {
                         ) : applications.length === 0 ? (
                             <div className="flex flex-col items-center px-6 py-16 text-center">
                                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-2xl text-blue-600">
-                                    ▤
+                                    <BriefcaseBusiness size={26} strokeWidth={1.8} />
                                 </div>
 
                                 <h4 className="mt-4 font-semibold text-slate-900">
@@ -793,7 +785,7 @@ function Dashboard() {
                         </p>
                     )}
                 </section>
-            </main>
+            </div>
 
             {selectedApplication && (
                 <div
