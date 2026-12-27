@@ -1,29 +1,58 @@
 const jwt = require("jsonwebtoken");
-require("dotenv").config();
+const pool = require("../config/db");
 
-const authMiddleware = (req, res, next) => {
+function rejectSession(res) {
+    return res.status(401).json({
+        status: "ERROR",
+        code: "SESSION_INVALID",
+        message: "Your session is no longer valid. Please sign in again."
+    });
+}
+
+const authMiddleware = async (req, res, next) => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        return res.status(401).json({
-            status: "ERROR",
-            message: "Access denied. No token provided."
-        });
+        return rejectSession(res);
     }
 
-    const token = authHeader.split(" ")[1];
+    let decoded;
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        decoded = jwt.verify(authHeader.slice(7), process.env.JWT_SECRET, {
+            algorithms: ["HS256"]
+        });
+    } catch {
+        return rejectSession(res);
+    }
 
-        req.user = decoded;
-        next();
+    if (
+        !Number.isSafeInteger(decoded?.id) || decoded.id < 1 ||
+        !Number.isInteger(decoded.tokenVersion) || decoded.tokenVersion < 0 ||
+        !Number.isInteger(decoded.exp)
+    ) {
+        return rejectSession(res);
+    }
+
+    try {
+        const [rows] = await pool.query(
+            "SELECT token_version FROM users WHERE id = ?",
+            [decoded.id]
+        );
+
+        if (rows.length === 0 || rows[0].token_version !== decoded.tokenVersion) {
+            return rejectSession(res);
+        }
     } catch (error) {
-        return res.status(401).json({
+        console.error("Session lookup failed:", error.code);
+        return res.status(503).json({
             status: "ERROR",
-            message: "Invalid or expired token"
+            message: "Unable to verify your session. Please try again."
         });
     }
+
+    req.user = decoded;
+    return next();
 };
 
 module.exports = authMiddleware;

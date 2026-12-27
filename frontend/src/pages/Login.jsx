@@ -1,11 +1,12 @@
 
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { apiRequest } from '../services/api'
 import AuthLayout from '../components/AuthLayout'
 
 function Login() {
 	const navigate = useNavigate()
+	const { state } = useLocation()
 
 	const [formData, setFormData] = useState({
 		email: '',
@@ -35,7 +36,7 @@ function Login() {
 			})
 
 			localStorage.setItem('token', data.token)
-			navigate('/dashboard')
+			navigate('/dashboard', { replace: true })
 		} catch (error) {
 			setError(error.message)
 		} finally {
@@ -51,6 +52,12 @@ function Login() {
 			footerLink="/register"
 			footerLinkText="Create an account"
 		>
+			{state?.passwordChanged && (
+				<p role="status" className="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+					Password changed. Sign in again with your new password.
+				</p>
+			)}
+
 			<form onSubmit={handleSubmit} className="space-y-5">
 				<div>
 					<label
