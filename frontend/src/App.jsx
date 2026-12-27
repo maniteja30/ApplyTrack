@@ -5,7 +5,7 @@ import Dashboard from './pages/Dashboard'
 import Applications from './pages/Applications'
 import Deadlines from './pages/Deadlines'
 import Profile from './pages/Profile'
-import ComingSoon from './pages/ComingSoon'
+import Analytics from './pages/Analytics'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppLayout from './components/AppLayout'
 
@@ -40,12 +40,7 @@ function App() {
 
                     <Route
                         path="/analytics"
-                        element={
-                            <ComingSoon
-                                title="Analytics"
-                                description="Understand your job search progress through meaningful insights."
-                            />
-                        }
+                        element={<Analytics />}
                     />
 
                     <Route path="/profile" element={<Profile />} />
