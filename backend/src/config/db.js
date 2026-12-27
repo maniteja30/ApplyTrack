@@ -6,6 +6,8 @@ require("dotenv").config();
 const isProduction = process.env.NODE_ENV === "production";
 
 const poolConfig = {
+    // Keep calendar dates unchanged when the server serializes rows to JSON.
+    dateStrings: ["DATE"],
     host: process.env.DB_HOST,
 	user: process.env.DB_USER,
 	password: process.env.DB_PASSWORD,

@@ -3,6 +3,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import Applications from './pages/Applications'
+import Deadlines from './pages/Deadlines'
 import Profile from './pages/Profile'
 import ComingSoon from './pages/ComingSoon'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -34,12 +35,7 @@ function App() {
 
                     <Route
                         path="/deadlines"
-                        element={
-                            <ComingSoon
-                                title="Upcoming Deadlines"
-                                description="Keep track of important application deadlines and interviews."
-                            />
-                        }
+                        element={<Deadlines />}
                     />
 
                     <Route

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import useApplicationActions from '../hooks/useApplicationActions'
 import useApplications from '../hooks/useApplications'
+import SchedulePreview from '../components/SchedulePreview'
 import ApplicationForm from '../components/ApplicationForm'
 import { apiRequest } from '../services/api'
 import ApplicationTable from '../components/ApplicationTable'
@@ -270,6 +271,8 @@ function Dashboard() {
                         </div>
                     )}
                 </section>
+
+                {!loading && !listError && <SchedulePreview applications={applications} />}
 
                 <section className="mt-10">
                     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
