@@ -3,6 +3,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import Applications from './pages/Applications'
+import Profile from './pages/Profile'
 import ComingSoon from './pages/ComingSoon'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppLayout from './components/AppLayout'
@@ -51,15 +52,7 @@ function App() {
                         }
                     />
 
-                    <Route
-                        path="/profile"
-                        element={
-                            <ComingSoon
-                                title="My Profile"
-                                description="Manage your personal information and account settings."
-                            />
-                        }
-                    />
+                    <Route path="/profile" element={<Profile />} />
                 </Route>
             </Route>
         </Routes>

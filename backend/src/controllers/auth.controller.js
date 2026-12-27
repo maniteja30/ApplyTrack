@@ -150,7 +150,7 @@ const loginUser = async (req, res)=>{
 const getCurrentUser = async (req, res)=>{
     try{
         const [users] = await pool.query(
-            "SELECT id, name, email FROM users WHERE id = ?",
+            "SELECT id, name, email, created_at FROM users WHERE id = ?",
             [req.user.id]
         );
 
@@ -168,7 +168,8 @@ const getCurrentUser = async (req, res)=>{
             user: {
                 id: user.id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                created_at: user.created_at
             }
         });
 
@@ -181,4 +182,39 @@ const getCurrentUser = async (req, res)=>{
     }
 };
 
-module.exports = {registerUser, loginUser, getCurrentUser};
+const updateName = async (req, res) => {
+    const body = req.body;
+
+    if (!body || typeof body.name !== "string" || Object.keys(body).length !== 1) {
+        return res.status(400).json({
+            status: "ERROR",
+            message: "Provide only your name."
+        });
+    }
+
+    const name = body.name.trim();
+
+    if (!name || Array.from(name).length > 100) {
+        return res.status(400).json({
+            status: "ERROR",
+            message: "Enter a name between 1 and 100 characters."
+        });
+    }
+
+    try {
+        await pool.query(
+            "UPDATE users SET name = ? WHERE id = ?",
+            [name, req.user.id]
+        );
+
+        return getCurrentUser(req, res);
+    } catch (error) {
+        console.error("Update name error:", error.code);
+        return res.status(500).json({
+            status: "ERROR",
+            message: "Unable to update your name. Please try again."
+        });
+    }
+};
+
+module.exports = { registerUser, loginUser, getCurrentUser, updateName };

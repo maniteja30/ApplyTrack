@@ -9,6 +9,12 @@ function AppLayout() {
 
     const [user, setUser] = useState(null)
     const [userError, setUserError] = useState('')
+    const [userRequest, setUserRequest] = useState(0)
+
+    const retryUser = () => {
+        setUserError('')
+        setUserRequest((current) => current + 1)
+    }
 
     const mobileSidebar = useRef(null)
 
@@ -38,7 +44,7 @@ function AppLayout() {
         return () => {
             controller.abort()
         }
-    }, [])
+    }, [userRequest])
 
     useEffect(() => {
         const desktopScreen = window.matchMedia('(min-width: 64rem)')
@@ -124,12 +130,19 @@ function AppLayout() {
                         role="alert"
                         className="mx-5 mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 sm:mx-8"
                     >
-                        Unable to load your account details. {userError}
+                        <p>Unable to load your account details. {userError}</p>
+                        <button
+                            type="button"
+                            onClick={retryUser}
+                            className="mt-2 font-semibold underline underline-offset-4"
+                        >
+                            Try again
+                        </button>
                     </div>
                 )}
 
                 <main>
-                    <Outlet />
+                    <Outlet context={{ user, userError, onUserUpdated: setUser }} />
                 </main>
             </div>
         </div>
