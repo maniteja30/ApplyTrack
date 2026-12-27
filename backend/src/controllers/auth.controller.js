@@ -293,4 +293,74 @@ const changePassword = async (req, res) => {
     }
 };
 
-module.exports = { registerUser, loginUser, getCurrentUser, updateName, changePassword };
+const deleteAccount = async (req, res) => {
+    const { currentPassword } = req.body || {};
+
+    if (
+        typeof currentPassword !== "string" ||
+        !currentPassword ||
+        Object.keys(req.body).length !== 1
+    ) {
+        return res.status(400).json({
+            status: "ERROR",
+            message: "Provide only your current password."
+        });
+    }
+
+    const { id, tokenVersion } = req.user;
+    const sessionInvalid = () => res.status(401).json({
+        status: "ERROR",
+        code: "SESSION_INVALID",
+        message: "Please sign in again."
+    });
+
+    try {
+        const [users] = await pool.query(
+            "SELECT password_hash FROM users WHERE id = ? AND token_version = ?",
+            [id, tokenVersion]
+        );
+
+        if (!users.length) {
+            return sessionInvalid();
+        }
+
+        const matches = await bcrypt.compare(currentPassword, users[0].password_hash);
+
+        if (!matches) {
+            return res.status(403).json({
+                status: "ERROR",
+                message: "Current password is incorrect."
+            });
+        }
+
+        // Recheck the session after bcrypt in case the password changed meanwhile.
+        const [result] = await pool.query(
+            "DELETE FROM users WHERE id = ? AND token_version = ?",
+            [id, tokenVersion]
+        );
+
+        if (result.affectedRows !== 1) {
+            return sessionInvalid();
+        }
+
+        return res.status(200).json({
+            status: "OK",
+            message: "Your account and its applications have been deleted."
+        });
+    } catch (error) {
+        console.error("Account deletion failed:", error.code);
+        return res.status(500).json({
+            status: "ERROR",
+            message: "Could not confirm account deletion. Check your account before retrying."
+        });
+    }
+};
+
+module.exports = {
+    registerUser,
+    loginUser,
+    getCurrentUser,
+    updateName,
+    changePassword,
+    deleteAccount
+};

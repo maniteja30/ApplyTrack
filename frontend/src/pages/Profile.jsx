@@ -1,6 +1,7 @@
 import { useOutletContext } from 'react-router'
 import { CalendarDays, Mail } from 'lucide-react'
 import ChangePassword from '../components/ChangePassword'
+import DeleteAccount from '../components/DeleteAccount'
 import EditName from '../components/EditName'
 
 function getInitials(name) {
@@ -94,6 +95,7 @@ function Profile() {
             )}
 
             {user && <ChangePassword email={user.email} />}
+            {user && <DeleteAccount user={user} />}
         </div>
     )
 }

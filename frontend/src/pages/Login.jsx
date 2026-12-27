@@ -52,6 +52,12 @@ function Login() {
 			footerLink="/register"
 			footerLinkText="Create an account"
 		>
+			{state?.accountDeleted && (
+				<p role="status" className="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+					Your account and all its applications have been deleted.
+				</p>
+			)}
+
 			{state?.passwordChanged && (
 				<p role="status" className="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
 					Password changed. Sign in again with your new password.
