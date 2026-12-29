@@ -56,6 +56,14 @@ const validateApplication = (body) => {
         return "Valid company name and role are required";
     }
 
+    if (Array.from(body.company_name.trim()).length > 150) {
+        return "Company name must be at most 150 characters";
+    }
+
+    if (Array.from(body.role.trim()).length > 150) {
+        return "Role must be at most 150 characters";
+    }
+
     if (
         body.status !== undefined &&
         (
@@ -81,7 +89,15 @@ const validateApplication = (body) => {
         }
     }
 
+    if (body.notes && Buffer.byteLength(body.notes.trim(), "utf8") > 65535) {
+        return "Notes must be at most 65,535 UTF-8 bytes";
+    }
+
     if (body.application_link) {
+        if (Array.from(body.application_link.trim()).length > 500) {
+            return "Application link must be at most 500 characters";
+        }
+
         try {
             const parsedUrl = new URL(body.application_link);
 

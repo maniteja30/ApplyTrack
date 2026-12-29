@@ -58,7 +58,7 @@ const createApplication = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Create application error:", error);
+        console.error("Create application error:", error.code);
 
         return res.status(500).json({
             status: "ERROR",
@@ -121,7 +121,7 @@ const getApplications = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Get applications error:", error);
+        console.error("Get applications error:", error.code);
 
         return res.status(500).json({
             status: "ERROR",
@@ -204,7 +204,7 @@ const updateApplication = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Update application error:", error);
+        console.error("Update application error:", error.code);
 
         return res.status(500).json({
             status: "ERROR",
@@ -246,7 +246,7 @@ const deleteApplication = async (req, res) => {
             message: "Application deleted successfully"
         });    
     }catch(error){
-        console.error("Delete application error: ", error);
+        console.error("Delete application error: ", error.code);
         return res.status(500).json({
             status: "ERROR",
             message: "Something went wrong while deleting the application"
@@ -284,7 +284,7 @@ const getApplicationStats = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Get application stats error:", error);
+        console.error("Get application stats error:", error.code);
 
         return res.status(500).json({
             status: "ERROR",

@@ -6,15 +6,30 @@ const { validateNewPassword } = require("../utils/password.validation");
 
 const registerUser = async (req, res) => {
     try{
-        const {name, email, password} = req.body;
-        if(!name || !email || !password){
+        const { name, email, password } = req.body || {};
+        if (typeof name !== "string" || !name.trim() ||
+            typeof email !== "string" || !email.trim() ||
+            typeof password !== "string" || !password) {
             return res.status(400).json({
                 status: "ERROR",
                 message: "Name, email and password are required"
             });
         }
 
+        if (Array.from(name.trim()).length > 100) {
+            return res.status(400).json({
+                status: "ERROR",
+                message: "Name must be at most 100 characters."
+            });
+        }
+
         const normalizedEmail = email.trim().toLowerCase();
+        if (Array.from(normalizedEmail).length > 255) {
+            return res.status(400).json({
+                status: "ERROR",
+                message: "Email address must be at most 255 characters."
+            });
+        }
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -66,7 +81,7 @@ const registerUser = async (req, res) => {
             }
         });
     } catch(error) {
-        console.error("Registration error:", error);
+        console.error("Registration error:", error.code);
 
         if(error.code === "ER_DUP_ENTRY"){
             return res.status(409).json({
@@ -85,7 +100,7 @@ const registerUser = async (req, res) => {
 
 const loginUser = async (req, res)=>{
     try{
-        const {email, password} = req.body;
+        const { email, password } = req.body || {};
         
         if(typeof email !== "string" || typeof password !== "string" || !email.trim() || !password){
             return res.status(400).json({
@@ -137,7 +152,7 @@ const loginUser = async (req, res)=>{
         });
 
     } catch(error) {
-        console.error("Login error: ", error);
+        console.error("Login error: ", error.code);
         
         return res.status(500).json({
             status: "ERROR",
@@ -173,7 +188,7 @@ const getCurrentUser = async (req, res)=>{
         });
 
     } catch(error){
-        console.error("Get current user error: ", error);
+        console.error("Get current user error: ", error.code);
         return res.status(500).json({
             status: "ERROR",
             message: "Something went wrong"
