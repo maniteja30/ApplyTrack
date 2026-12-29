@@ -1,7 +1,6 @@
 const mysql = require("mysql2/promise");
 const fs = require("fs");
 const path = require("path");
-require("dotenv").config();
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -19,7 +18,7 @@ const poolConfig = {
 };
 
 if (isProduction) {
-    const caPath = process.env.DB_CA_PATH || path.join(__dirname, "../../certs/ca.pam");
+    const caPath = process.env.DB_CA_PATH || path.join(__dirname, "../../certs/ca.pem");
 
 	poolConfig.ssl = {
 		ca: fs.readFileSync(caPath, "utf8"),
