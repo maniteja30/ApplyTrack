@@ -1,8 +1,7 @@
 require("dotenv").config();
 
+const { port: PORT } = require("./config/runtime");
 const app = require("./app.js");
-
-const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, ()=>{
     console.log(`ApplyTrack server running on port ${PORT}`);

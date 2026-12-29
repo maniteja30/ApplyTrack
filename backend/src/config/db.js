@@ -1,8 +1,5 @@
 const mysql = require("mysql2/promise");
-const fs = require("fs");
-const path = require("path");
-
-const isProduction = process.env.NODE_ENV === "production";
+const { dbPort, ssl } = require("./runtime");
 
 const poolConfig = {
     // Keep calendar dates unchanged when the server serializes rows to JSON.
@@ -11,20 +8,13 @@ const poolConfig = {
 	user: process.env.DB_USER,
 	password: process.env.DB_PASSWORD,
 	database: process.env.DB_NAME,
-	port: Number(process.env.DB_PORT || 3306),
+	port: dbPort,
 	waitForConnections: true,
 	connectionLimit: 10,
 	queueLimit: 0
 };
 
-if (isProduction) {
-    const caPath = process.env.DB_CA_PATH || path.join(__dirname, "../../certs/ca.pem");
-
-	poolConfig.ssl = {
-		ca: fs.readFileSync(caPath, "utf8"),
-		rejectUnauthorized: true
-	};
-}
+if (ssl) poolConfig.ssl = ssl;
 
 const pool = mysql.createPool(poolConfig);
 

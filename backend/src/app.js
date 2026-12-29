@@ -7,7 +7,7 @@ const applicationsRoutes = require("./routes/applications.routes.js");
 
 const app = express();
 
-const frontendURL = process.env.FRONTEND_URL || "http://localhost:5173";
+const { frontendURL } = require("./config/runtime");
 
 app.use(cors({
     origin: frontendURL
