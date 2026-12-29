@@ -67,3 +67,14 @@ test("missing or malformed CA data stops startup", () => {
     assert.throws(() => readEnvironment(production, () => "invalid"), /DB_CA_PATH/);
     assert.throws(() => readEnvironment(production, () => { throw new Error("private"); }), /DB_CA_PATH/);
 });
+
+test("proxy trust requires an explicit positive hop count in production", () => {
+    const ca = () => rootCertificates[0];
+    assert.equal(readEnvironment(production, ca).trustProxyHops, undefined);
+    assert.equal(readEnvironment({ JWT_SECRET: "local", TRUST_PROXY_HOPS: "1" }).trustProxyHops, undefined);
+    assert.equal(readEnvironment({ ...production, TRUST_PROXY_HOPS: "2" }, ca).trustProxyHops, 2);
+    for (const value of ["true", "", "0", "-1", "1.5", "9007199254740992"]) {
+        assert.throws(() => readEnvironment({ ...production, TRUST_PROXY_HOPS: value }, assert.fail),
+            /TRUST_PROXY_HOPS/);
+    }
+});

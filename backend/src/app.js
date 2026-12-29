@@ -7,7 +7,10 @@ const applicationsRoutes = require("./routes/applications.routes.js");
 
 const app = express();
 
-const { frontendURL } = require("./config/runtime");
+const { frontendURL, trustProxyHops } = require("./config/runtime");
+
+// Only trust a verified production proxy path.
+app.set("trust proxy", trustProxyHops ?? false);
 
 app.use(cors({
     origin: frontendURL

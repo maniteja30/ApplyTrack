@@ -61,6 +61,13 @@ function readEnvironment(env, readFile = fs.readFileSync) {
     };
 
     if (production) {
+        if (env.TRUST_PROXY_HOPS !== undefined) {
+            if (!/^[1-9]\d*$/.test(env.TRUST_PROXY_HOPS) ||
+                !Number.isSafeInteger(Number(env.TRUST_PROXY_HOPS))) {
+                throw new Error("TRUST_PROXY_HOPS must be a positive integer.");
+            }
+            config.trustProxyHops = Number(env.TRUST_PROXY_HOPS);
+        }
         const file = env.DB_CA_PATH || path.join(__dirname, "../../certs/ca.pem");
         config.ssl = { ca: readCertificate(file, readFile), rejectUnauthorized: true };
     }
