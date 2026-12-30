@@ -16,7 +16,7 @@ ApplyTrack helps job seekers track applications from submission to offer or reje
 | Analytics | Explore application activity and current status by applied date, with an interactive chart and a table view. |
 | My Profile | Edit your name, change your password or permanently delete your account and its applications. |
 
-**Reading the analytics.** Select all time or the last 7, 30 or 90 days. The range selects applications by the date you applied. The status breakdown shows where those applications stand today. For example, if one of nine selected applications has an offer, the offer rate is 11.1%. Applications without a valid applied date count towards all-time totals and status metrics only.
+**Reading the analytics.** Select all time or the last 7, 30 or 90 days. The range selects applications by the date you applied. The status breakdown shows where those applications stand today. For example, the dashboard above shows 2 offers from 12 applications, an offer rate of 16.7%. Applications without a valid applied date count towards all-time totals and status metrics only.
 
 ## Screenshots
 
@@ -107,18 +107,15 @@ mariadb -u root -p applytrack_db < database/schema.sql
 
 If the database already exists, check its schema before making changes. The fresh schema includes `token_version`. See [Upgrading an existing database](#upgrading-an-existing-database) for older installations.
 
-### 3. Configure the backend
+### 3. Configure local settings
 
-Create `backend/.env` with your local connection details. Use a database user with access to the two application tables. Replace the example values before starting the server.
+For a fresh checkout, copy the [backend template](backend/.env.example) from the repository root. Skip this command if you already have a working `backend/.env`.
 
-```dotenv
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_NAME=applytrack_db
-DB_USER=your_local_database_user
-DB_PASSWORD=your_local_database_password
-JWT_SECRET=replace_with_a_generated_secret
+```bash
+cp -n backend/.env.example backend/.env
 ```
+
+In `backend/.env`, fill in `DB_USER` and `DB_PASSWORD` for a local MariaDB user with access to both tables. Adjust the host and port if needed.
 
 Generate a fresh signing secret locally and copy the result into `JWT_SECRET`.
 
@@ -126,7 +123,7 @@ Generate a fresh signing secret locally and copy the result into `JWT_SECRET`.
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Keep secrets out of Git. The frontend defaults to `http://localhost:3000/api`. To change the API address, set `VITE_API_URL` in `frontend/.env`, including the `/api` suffix. This value is visible in the browser.
+Keep secrets out of Git. The frontend defaults to `http://localhost:3000/api`. To override the default, use the [frontend template](frontend/.env.example) as a guide for `frontend/.env`. Set `VITE_API_URL` including the `/api` suffix. This value is visible in the browser.
 
 ### 4. Start both services
 
